@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Сбер · правки 30.11</title>
+<style>
+:root{--bg:#0b0c0b;--fg:#eef0ea;--mut:#8b9286;--ac:#B2FF66;--line:#2e332c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:24px;margin:0 0 6px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 26px;font-size:14px}
+h2.blk{font-size:20px;margin:36px 0 14px;padding-top:14px;border-top:1px solid var(--line)}
+section{margin:0 0 34px}
+h3{font-size:16px;margin:0 0 6px;font-weight:600}
+.stage{overflow-x:auto;background:#000;border-radius:8px;display:flex;justify-content:center}
+.stage video{display:block;max-width:100%}
+.wide video{width:100%;min-width:900px}
+.tall video{max-height:78vh;width:auto}
+.par{color:var(--mut);font-size:13px;margin:8px 0 0}
+.tl{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+.tl input[type=range]{flex:1;accent-color:var(--ac);height:22px}
+.t{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap;min-width:110px;text-align:right}
+.ctl{display:flex;flex-wrap:wrap;gap:6px}
+.ctl button{background:#1c1f1b;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+.ctl button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+img.list{display:block;max-width:100%;border-radius:6px;margin-top:8px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:13px}
+</style></head><body><main>
+<h1>Сбер · правки 30.11</h1>
+<p class="sub">Тест для Гео. Лужники и Башня по правкам Лео и клиента.</p>
+<h2 class="blk">Лужники · правки 1–5</h2>
+<p class="par" style="margin:-6px 0 18px">Отступы сверху = снизу (графики и строка), пик пульса в середине линии, точки фона насыщеннее, графики живут: столбики растут и мигают зелёным.</p>
+<section data-fps="25" data-nf="500"><h3>Лужники · Чёрный</h3>
+<div class="stage wide"><video src="v/luzhniki_chern.mp4?v=15" playsinline muted loop autoplay preload="auto"></video></div>
+<p class="par">2416×162 · 25 fps · 20 с · бесшовная петля · без звука</p>
+<details><summary>До / после (сверху версия, ушедшая Лео; снизу новая)</summary><img class="list" src="f/luzhniki_do_posle_chern.jpg" alt="До и после" loading="lazy"></details></section>
+<section data-fps="25" data-nf="500"><h3>Лужники · Белый</h3>
+<div class="stage wide"><video src="v/luzhniki_belyy.mp4?v=15" playsinline muted loop autoplay preload="auto"></video></div>
+<p class="par">2416×162 · 25 fps · 20 с · бесшовная петля · без звука</p>
+<details><summary>До / после (сверху версия, ушедшая Лео; снизу новая)</summary><img class="list" src="f/luzhniki_do_posle_belyy.jpg" alt="До и после" loading="lazy"></details></section>
+<section data-fps="25" data-nf="500"><h3>Лужники · Зелёный</h3>
+<div class="stage wide"><video src="v/luzhniki_zel.mp4?v=15" playsinline muted loop autoplay preload="auto"></video></div>
+<p class="par">2416×162 · 25 fps · 20 с · бесшовная петля · без звука</p>
+<details><summary>До / после (сверху версия, ушедшая Лео; снизу новая)</summary><img class="list" src="f/luzhniki_do_posle_zel.jpg" alt="До и после" loading="lazy"></details></section>
+<section data-fps="25" data-nf="500"><h3>Лужники · макет на здании · белый</h3>
+<div class="stage "><video src="v/luzhniki_maket_belyy.mp4?v=15" playsinline muted loop autoplay preload="auto"></video></div>
+<p class="par">1920×1080 · 25 fps · 20 с</p></section>
+<!--KOLCO-->
+<!--BASHNYA-->
+
+</main>
+<script>
+document.querySelectorAll('section[data-fps]').forEach(sec=>{
+  const v=sec.querySelector('video'),par=sec.querySelector('.par'),FPS=+sec.dataset.fps,F=1/FPS,NF=+sec.dataset.nf;
+  const tl=document.createElement('div');tl.className='tl';
+  const r=document.createElement('input');r.type='range';r.min=0;r.max=NF-1;r.step=1;r.value=0;r.setAttribute('aria-label','Таймлайн');
+  const tm=document.createElement('span');tm.className='t';tl.append(r,tm);
+  const ctl=document.createElement('div');ctl.className='ctl';par.before(tl,ctl);
+  const go=s=>{v.pause();v.currentTime=Math.min(Math.max(0,s),v.duration-0.001)};
+  const b=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;ctl.appendChild(e);return e};
+  b('⏯ Пауза',()=>v.paused?v.play():v.pause());
+  b('◀ кадр',()=>go(v.currentTime-F));b('кадр ▶',()=>go(v.currentTime+F));
+  b('−1 с',()=>go(v.currentTime-1));b('+1 с',()=>go(v.currentTime+1));
+  const s=b('0,5×',()=>{v.playbackRate=v.playbackRate===1?0.5:1;s.setAttribute('aria-pressed',v.playbackRate!==1)});
+  b('⛶ Во весь экран',()=>(v.requestFullscreen||v.webkitEnterFullscreen).call(v));
+  let drag=false;
+  r.addEventListener('input',()=>{drag=true;go(r.value/FPS+0.001)});
+  r.addEventListener('change',()=>{drag=false});
+  const upd=()=>{const f=Math.round(v.currentTime*FPS)%NF;if(!drag)r.value=f;tm.textContent=v.currentTime.toFixed(2)+' с · кадр '+f;};
+  v.addEventListener('timeupdate',upd);v.addEventListener('seeked',upd);
+  (function loop(){if(!v.paused)upd();requestAnimationFrame(loop)})();
+  v.addEventListener('click',()=>v.paused?v.play():v.pause());
+});
+document.addEventListener('keydown',e=>{const v=[...document.querySelectorAll('video')].find(x=>{const q=x.getBoundingClientRect();return q.top<innerHeight&&q.bottom>0});if(!v)return;
+  const sec=v.closest('section'),F=1/(+sec.dataset.fps||25);
+  const go=d=>{e.preventDefault();v.pause();v.currentTime=Math.min(Math.max(0,v.currentTime+d),v.duration-0.001)};
+  if(e.key===' '){e.preventDefault();v.paused?v.play():v.pause()}
+  if(e.key==='ArrowRight')go(e.shiftKey?1:F);if(e.key==='ArrowLeft')go(e.shiftKey?-1:-F);});
+</script></body></html>
