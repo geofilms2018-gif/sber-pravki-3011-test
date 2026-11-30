@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Сбер · Лужники</title>
+<style>
+:root{--bg:#0b0c0b;--fg:#eef0ea;--mut:#8b9286;--ac:#B2FF66;--line:#2e332c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:24px;margin:0 0 26px;font-weight:600}
+h2.blk{font-size:20px;margin:34px 0 14px;padding-top:14px;border-top:1px solid var(--line)}
+section{margin:0 0 30px}
+h3{font-size:16px;margin:0 0 8px;font-weight:600}
+.stage{overflow-x:auto;background:#000;border-radius:8px;display:flex;justify-content:center}
+.stage video{display:block;max-width:100%}
+.wide video{width:100%;min-width:900px}
+.tall video{max-height:82vh;width:auto}
+.par{color:var(--mut);font-size:13px;margin:8px 0 0}
+.tl{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+.tl input[type=range]{flex:1;accent-color:var(--ac);height:22px}
+.t{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap;min-width:90px;text-align:right}
+.ctl{display:flex;flex-wrap:wrap;gap:6px}
+.ctl button{background:#1c1f1b;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+.ctl button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+</style></head><body><main>
+<h1>Сбер · Лужники</h1>
+<h2 class="blk">Лужники</h2>
+<section data-fps="25" data-nf="500"><h3>Три варианта цвета</h3>
+<div class="stage wide"><video data-src="../v/luzhniki_3cveta.mp4?v=1" poster="../p/luzhniki_3cveta.jpg?v=1" playsinline muted loop preload="metadata"></video></div>
+<p class="par">Каждая лента: 2416×162 · 25 fps · 20 с · бесшовная петля · без звука</p></section>
+<section data-fps="25" data-nf="500"><h3>Макет на здании · белый</h3>
+<div class="stage"><video data-src="../v/luzhniki_maket.mp4?v=1" poster="../p/luzhniki_maket.jpg?v=1" playsinline muted loop preload="metadata"></video></div>
+<p class="par">1920×1080 · 25 fps · 20 с</p></section>
+
+<h2 class="blk">Лужники · кольцо на весь экран</h2>
+<section data-fps="25" data-nf="500"><h3>Кольцо сбоку</h3>
+<div class="stage wide"><video data-src="../v/kolco_sboku_v15.mp4?v=1" poster="../p/kolco_sboku_v15.jpg?v=1" playsinline muted loop preload="metadata"></video></div>
+<p class="par">2416×162 · 25 fps · 20 с · бесшовная петля · без звука</p></section>
+<section data-fps="25" data-nf="500"><h3>Макет на здании</h3>
+<div class="stage"><video data-src="../v/kolco_sboku_v15_maket.mp4?v=1" poster="../p/kolco_sboku_v15_maket.jpg?v=1" playsinline muted loop preload="metadata"></video></div>
+<p class="par">1920×1080 · 25 fps · 20 с</p></section>
+
+</main>
+<script>
+document.querySelectorAll('section[data-fps]').forEach(sec=>{
+  const v=sec.querySelector('video'),par=sec.querySelector('.par'),FPS=+sec.dataset.fps,F=1/FPS,NF=+sec.dataset.nf;
+  const tl=document.createElement('div');tl.className='tl';
+  const r=document.createElement('input');r.type='range';r.min=0;r.max=NF-1;r.step=1;r.value=0;r.setAttribute('aria-label','Таймлайн');
+  const tm=document.createElement('span');tm.className='t';tl.append(r,tm);
+  const ctl=document.createElement('div');ctl.className='ctl';par.before(tl,ctl);
+  const ld=()=>{if(!v.getAttribute('src')){v.src=v.dataset.src;}};
+  const go=s=>{ld();v.pause();v.currentTime=Math.min(Math.max(0,s),(v.duration||999)-0.001)};
+  const b=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=f;ctl.appendChild(e);return e};
+  b('⏯ Пауза',()=>{ld();v.paused?v.play():v.pause()});
+  b('◀ кадр',()=>go(v.currentTime-F));b('кадр ▶',()=>go(v.currentTime+F));
+  b('−1 с',()=>go(v.currentTime-1));b('+1 с',()=>go(v.currentTime+1));
+  const s=b('0,5×',()=>{v.playbackRate=v.playbackRate===1?0.5:1;s.setAttribute('aria-pressed',v.playbackRate!==1)});
+  b('⛶ Во весь экран',()=>{ld();(v.requestFullscreen||v.webkitEnterFullscreen).call(v)});
+  let drag=false;
+  r.addEventListener('input',()=>{drag=true;go(r.value/FPS+0.001)});
+  r.addEventListener('change',()=>{drag=false});
+  const upd=()=>{const f=Math.round(v.currentTime*FPS)%NF;if(!drag)r.value=f;tm.textContent=v.currentTime.toFixed(2)+' с';};
+  v.addEventListener('timeupdate',upd);v.addEventListener('seeked',upd);
+  v.addEventListener('click',()=>{ld();v.paused?v.play():v.pause()});
+});
+// грузится и играет только видимое; вне экрана — пауза
+const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
+  if(e.isIntersecting){ if(!v.getAttribute('src')) v.src=v.dataset.src; v.play().catch(()=>{}); }
+  else if(!v.paused) v.pause(); }),{rootMargin:'150px 0px',threshold:0.01});
+document.querySelectorAll('video[data-src]').forEach(v=>io.observe(v));
+document.addEventListener('keydown',e=>{const v=[...document.querySelectorAll('video')].find(x=>{const q=x.getBoundingClientRect();return q.top<innerHeight&&q.bottom>0});if(!v)return;
+  const sec=v.closest('section'),F=1/(+sec.dataset.fps||25);
+  const go=d=>{e.preventDefault();v.pause();v.currentTime=Math.min(Math.max(0,v.currentTime+d),v.duration-0.001)};
+  if(e.key===' '){e.preventDefault();v.paused?v.play():v.pause()}
+  if(e.key==='ArrowRight')go(e.shiftKey?1:F);if(e.key==='ArrowLeft')go(e.shiftKey?-1:-F);});
+</script></body></html>
